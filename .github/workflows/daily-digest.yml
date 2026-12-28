@@ -62,18 +62,18 @@ jobs:
           c.setdefault("webhook", {})["enabled"] = False
           c["sources"]["google_news"] = {
               "enabled": True,
-              "query": "半导体 人工智能",
+              "query": "半导体 OR 人工智能 OR 跨境电商 OR 自媒体运营 OR 求职 OR 就业 OR 新行业",
               "language": "zh",
               "country": "CN",
               "ceid": None,
-              "max_results": 50,
+              "max_results": 60,
               "category": "news",
               "profile": "tech-news",
           }
           for src in ("telegram", "reddit", "twitter", "bluesky", "gdelt", "openbb"):
               if isinstance(c["sources"].get(src), dict):
                   c["sources"][src]["enabled"] = False
-          c["digest"]["max_items"] = 12
+          c["digest"]["max_items"] = 15
 
           json.dump(c, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
           open("data/subscribers.json", "w", encoding="utf-8").write(
