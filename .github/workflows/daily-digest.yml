@@ -1,0 +1,90 @@
+name: Horizon Daily
+
+on:
+  schedule:
+    # GitHub cron 用 UTC。23:30 UTC = 次日 07:30 北京时间
+    - cron: "30 23 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.14.0"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --python 3.12 --managed-python
+
+      - name: Materialize config for email delivery
+        run: |
+          cp data/config.github.json data/config.json
+          python3 - <<'PY'
+          import json, os
+
+          path = "data/config.json"
+          c = json.load(open(path, encoding="utf-8"))
+
+          c["ai"]["provider"] = "deepseek"
+          c["ai"]["model"] = os.environ.get("HORIZON_MODEL", "deepseek-v4-pro")
+          c["ai"]["base_url"] = "https://api.deepseek.com"
+          c["ai"]["api_key_env"] = "DEEPSEEK_API_KEY"
+          c["ai"]["languages"] = ["zh"]
+          c["ai"].pop("provider_chain", None)
+
+          c["email"] = {
+              "enabled": True,
+              "smtp_server": "smtp.qq.com",
+              "smtp_port": 465,
+              "smtp_username": None,
+              "imap_enabled": False,
+              "imap_server": "imap.qq.com",
+              "imap_port": 993,
+              "email_address": os.environ["QQ_EMAIL"],
+              "password_env": "EMAIL_PASSWORD",
+              "sender_name": "Horizon 日报",
+              "subscribe_keyword": "SUBSCRIBE",
+              "unsubscribe_keyword": "UNSUBSCRIBE",
+          }
+
+          c["webhook"]["enabled"] = False
+          gn = c["sources"]["google_news"]
+          gn["enabled"] = True
+          gn["language"] = "zh"
+          gn["country"] = "CN"
+          c["digest"]["max_items"] = 12
+
+          json.dump(c, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          open("data/subscribers.json", "w", encoding="utf-8").write(
+              json.dumps([os.environ["QQ_EMAIL"]], ensure_ascii=False)
+          )
+          print("recipient:", c["email"]["email_address"])
+          print("google_news:", gn["enabled"], "| model:", c["ai"]["model"])
+          PY
+
+      - name: Run Horizon
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run horizon --hours 24
+
+      - name: Upload digest artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-digest
+          path: data/summaries/*.md
+          if-no-files-found: warn
