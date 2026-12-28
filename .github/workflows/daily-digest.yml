@@ -59,11 +59,20 @@ jobs:
               "unsubscribe_keyword": "UNSUBSCRIBE",
           }
 
-          c["webhook"]["enabled"] = False
-          gn = c["sources"]["google_news"]
-          gn["enabled"] = True
-          gn["language"] = "zh"
-          gn["country"] = "CN"
+          c.setdefault("webhook", {})["enabled"] = False
+          c["sources"]["google_news"] = {
+              "enabled": True,
+              "query": "半导体 人工智能",
+              "language": "zh",
+              "country": "CN",
+              "ceid": None,
+              "max_results": 50,
+              "category": "news",
+              "profile": "tech-news",
+          }
+          for src in ("telegram", "reddit", "twitter", "bluesky", "gdelt", "openbb"):
+              if isinstance(c["sources"].get(src), dict):
+                  c["sources"][src]["enabled"] = False
           c["digest"]["max_items"] = 12
 
           json.dump(c, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -71,7 +80,7 @@ jobs:
               json.dumps([os.environ["QQ_EMAIL"]], ensure_ascii=False)
           )
           print("recipient:", c["email"]["email_address"])
-          print("google_news:", gn["enabled"], "| model:", c["ai"]["model"])
+          print("google_news:", c["sources"]["google_news"]["enabled"], "| model:", c["ai"]["model"])
           PY
 
       - name: Run Horizon
