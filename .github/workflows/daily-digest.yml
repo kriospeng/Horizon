@@ -28,60 +28,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --python 3.12 --managed-python
 
-      - name: Materialize config for email delivery
+      - name: Prepare config and subscribers
         run: |
-          cp data/config.github.json data/config.json
-          python3 - <<'PY'
-          import json, os
-
-          path = "data/config.json"
-          c = json.load(open(path, encoding="utf-8"))
-
-          c["ai"]["provider"] = "deepseek"
-          c["ai"]["model"] = os.environ.get("HORIZON_MODEL", "deepseek-v4-pro")
-          c["ai"]["base_url"] = "https://api.deepseek.com"
-          c["ai"]["api_key_env"] = "DEEPSEEK_API_KEY"
-          c["ai"]["languages"] = ["zh"]
-          c["ai"].pop("provider_chain", None)
-
-          c["email"] = {
-              "enabled": True,
-              "smtp_server": "smtp.qq.com",
-              "smtp_port": 465,
-              "smtp_username": None,
-              "imap_enabled": False,
-              "imap_server": "imap.qq.com",
-              "imap_port": 993,
-              "email_address": os.environ["QQ_EMAIL"],
-              "password_env": "EMAIL_PASSWORD",
-              "sender_name": "Horizon 日报",
-              "subscribe_keyword": "SUBSCRIBE",
-              "unsubscribe_keyword": "UNSUBSCRIBE",
-          }
-
-          c.setdefault("webhook", {})["enabled"] = False
-          c["sources"]["google_news"] = {
-              "enabled": True,
-              "query": "半导体 OR 人工智能 OR 跨境电商 OR 自媒体运营 OR 求职 OR 就业 OR 新行业",
-              "language": "zh",
-              "country": "CN",
-              "ceid": None,
-              "max_results": 60,
-              "category": "news",
-              "profile": "tech-news",
-          }
-          for src in ("telegram", "reddit", "twitter", "bluesky", "gdelt", "openbb"):
-              if isinstance(c["sources"].get(src), dict):
-                  c["sources"][src]["enabled"] = False
-          c["digest"]["max_items"] = 15
-
-          json.dump(c, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-          open("data/subscribers.json", "w", encoding="utf-8").write(
-              json.dumps([os.environ["QQ_EMAIL"]], ensure_ascii=False)
-          )
-          print("recipient:", c["email"]["email_address"])
-          print("google_news:", c["sources"]["google_news"]["enabled"], "| model:", c["ai"]["model"])
-          PY
+          cp data/config.ci.json data/config.json
+          python3 -c "import json,os; open('data/subscribers.json','w').write(json.dumps([os.environ['QQ_EMAIL']]))"
+          python3 -c "import json; c=json.load(open('data/config.json')); print('groups:', list(c['digest']['category_groups'])); print('rss:', len(c['sources']['rss'])); print('max_items:', c['digest']['max_items'])"
 
       - name: Run Horizon
         env:
