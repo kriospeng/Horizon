@@ -13,8 +13,12 @@
   },
   "processing": {
     "profiles_dir": "profiles",
-    "default_profile": "tech-news",
+    "default_profile": "ai-open",
     "profile_settings": {
+      "semi-finance": { "threshold": 6.5, "topic_dedup": true },
+      "ai-open": { "threshold": 7.0, "topic_dedup": true },
+      "career": { "threshold": 6.0, "topic_dedup": true },
+      "hotlists": { "threshold": 4.5, "topic_dedup": true },
       "tech-news": { "threshold": 7.0, "topic_dedup": true },
       "tech-blog": { "threshold": 4.0, "topic_dedup": false },
       "finance-news": { "threshold": 7.0, "topic_dedup": true }
@@ -24,21 +28,21 @@
   "collection": { "time_window_hours": 24 },
   "sources": {
     "github": [
-      { "type": "trending", "since": "daily", "enabled": true, "category": "github-trending", "profile": "tech-news" },
-      { "type": "repo_releases", "owner": "vllm-project", "repo": "vllm", "enabled": true, "category": "oss", "profile": "tech-news" }
+      { "type": "trending", "since": "daily", "enabled": true, "category": "github-trending", "profile": "ai-open" },
+      { "type": "repo_releases", "owner": "vllm-project", "repo": "vllm", "enabled": true, "category": "oss", "profile": "ai-open" }
     ],
-    "hackernews": { "enabled": true, "fetch_top_stories": 40, "min_score": 150, "category": "hackernews", "profile": "tech-news" },
+    "hackernews": { "enabled": true, "fetch_top_stories": 40, "min_score": 150, "category": "hackernews", "profile": "ai-open" },
     "rss": [
-      { "name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "enabled": true, "category": "ai-tools", "profile": "tech-news" },
-      { "name": "SemiAnalysis", "url": "https://newsletter.semianalysis.com/feed", "enabled": true, "category": "semiconductors", "profile": "tech-news" },
-      { "name": "CNBC Finance", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", "enabled": true, "category": "finance", "profile": "finance-news", "content_extractor": "trafilatura" },
-      { "name": "Google News 半导体", "url": "https://news.google.com/rss/search?q=%E5%8D%8A%E5%AF%BC%E4%BD%93%20OR%20%E8%8A%AF%E7%89%87%20OR%20%E5%85%89%E5%88%BB&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "semiconductors", "profile": "tech-news" },
-      { "name": "Google News 财经", "url": "https://news.google.com/rss/search?q=%E9%87%91%E4%BB%B7%20OR%20%E5%9F%BA%E9%87%91%20OR%20%E7%BE%8E%E8%81%94%E5%82%A8%20OR%20%E8%B4%A2%E7%BB%8F&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "finance", "profile": "finance-news" },
-      { "name": "Google News AI与开源", "url": "https://news.google.com/rss/search?q=%E5%A4%A7%E6%A8%A1%E5%9E%8B%20OR%20%E5%BC%80%E6%BA%90%20OR%20AI%20%E5%B7%A5%E5%85%B7&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "ai-tools", "profile": "tech-news" },
-      { "name": "Google News 求职转行", "url": "https://news.google.com/rss/search?q=%E5%B0%B1%E4%B8%9A%E5%BD%A2%E5%8A%BF%20OR%20%E8%BD%AC%E8%A1%8C&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "career", "profile": "tech-news" },
-      { "name": "微博热搜", "url": "https://hub.slarker.me/weibo/search/hot", "enabled": true, "category": "weibo-hot", "profile": "tech-news" },
-      { "name": "知乎热榜", "url": "https://hub.slarker.me/zhihu/hot", "enabled": true, "category": "zhihu-hot", "profile": "tech-news" },
-      { "name": "酷安热门", "url": "https://hub.slarker.me/coolapk/hot", "enabled": true, "category": "digital", "profile": "tech-news" }
+      { "name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "enabled": true, "category": "ai-tools", "profile": "ai-open" },
+      { "name": "SemiAnalysis", "url": "https://newsletter.semianalysis.com/feed", "enabled": true, "category": "semiconductors", "profile": "semi-finance" },
+      { "name": "CNBC Finance", "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", "enabled": true, "category": "finance", "profile": "semi-finance", "content_extractor": "trafilatura" },
+      { "name": "Google News 半导体", "url": "https://news.google.com/rss/search?q=%E5%8D%8A%E5%AF%BC%E4%BD%93%20OR%20%E8%8A%AF%E7%89%87%20OR%20%E5%85%89%E5%88%BB&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "semiconductors", "profile": "semi-finance" },
+      { "name": "Google News 财经", "url": "https://news.google.com/rss/search?q=%E9%87%91%E4%BB%B7%20OR%20%E5%9F%BA%E9%87%91%20OR%20%E7%BE%8E%E8%81%94%E5%82%A8%20OR%20%E8%B4%A2%E7%BB%8F&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "finance", "profile": "semi-finance" },
+      { "name": "Google News AI与开源", "url": "https://news.google.com/rss/search?q=%E5%A4%A7%E6%A8%A1%E5%9E%8B%20OR%20%E5%BC%80%E6%BA%90%20OR%20AI%20%E5%B7%A5%E5%85%B7&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "ai-tools", "profile": "ai-open" },
+      { "name": "Google News 求职转行", "url": "https://news.google.com/rss/search?q=%E5%B0%B1%E4%B8%9A%E5%BD%A2%E5%8A%BF%20OR%20%E8%BD%AC%E8%A1%8C&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "career", "profile": "career" },
+      { "name": "微博热搜", "url": "https://hub.slarker.me/weibo/search/hot", "enabled": true, "category": "weibo-hot", "profile": "hotlists" },
+      { "name": "知乎热榜", "url": "https://hub.slarker.me/zhihu/hot", "enabled": true, "category": "zhihu-hot", "profile": "hotlists" },
+      { "name": "酷安热门", "url": "https://hub.slarker.me/coolapk/hot", "enabled": true, "category": "digital", "profile": "hotlists" }
     ],
     "reddit": { "enabled": false, "subreddits": [], "users": [], "fetch_comments": 0 },
     "telegram": { "enabled": false, "channels": [] },
@@ -50,16 +54,16 @@
   },
   "digest": {
     "max_items": 15,
-    "group_by": "category",
-    "profile_order": ["tech-news", "tech-blog", "finance-news"],
+    "group_by": "profile",
+    "profile_order": ["semi-finance", "ai-open", "career", "hotlists"],
     "category_groups": {
-      "semi-finance": { "name": "半导体 · 财经", "limit": 6, "categories": ["semiconductors", "finance"] },
-      "ai-open": { "name": "AI 与开源", "limit": 6, "categories": ["ai-tools", "oss", "github-trending", "hackernews"] },
+      "semi-finance": { "name": "半导体 · 财经", "limit": 6, "categories": ["semi-finance"] },
+      "ai-open": { "name": "AI 与开源", "limit": 6, "categories": ["ai-open"] },
       "career": { "name": "求职与转行", "limit": 3, "categories": ["career"] },
-      "hotlists": { "name": "中文热榜 · 数码", "limit": 4, "categories": ["weibo-hot", "zhihu-hot", "digital"] }
+      "hotlists": { "name": "中文热榜 · 数码", "limit": 4, "categories": ["hotlists"] }
     },
     "default_group": "其他",
-    "default_group_limit": 3
+    "default_group_limit": 2
   },
   "email": {
     "enabled": true,
