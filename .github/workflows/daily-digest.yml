@@ -34,12 +34,18 @@ jobs:
           python3 -c "import json,os; open('data/subscribers.json','w').write(json.dumps([os.environ['QQ_EMAIL']]))"
           python3 -c "import json; c=json.load(open('data/config.json')); print('groups:', list(c['digest']['category_groups'])); print('rss:', len(c['sources']['rss'])); print('max_items:', c['digest']['max_items'])"
 
+      - name: Generate Bilibili feed
+        run: python3 scripts/bili_feed.py
+
       - name: Run Horizon
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run horizon --hours 24
+        run: |
+          cd feeds && nohup python3 -m http.server 8811 >/tmp/http.log 2>&1 & sleep 2
+          echo "feed http code: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8811/bilibili.xml)"
+          uv run horizon --hours 24
 
       - name: Upload digest artifact
         if: always()

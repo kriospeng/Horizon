@@ -42,7 +42,8 @@
       { "name": "Google News 求职转行", "url": "https://news.google.com/rss/search?q=%E5%B0%B1%E4%B8%9A%E5%BD%A2%E5%8A%BF%20OR%20%E8%BD%AC%E8%A1%8C&hl=zh&gl=CN&ceid=CN:zh", "enabled": true, "category": "career", "profile": "career" },
       { "name": "微博热搜", "url": "https://hub.slarker.me/weibo/search/hot", "enabled": true, "category": "weibo-hot", "profile": "hotlists" },
       { "name": "知乎热榜", "url": "https://hub.slarker.me/zhihu/hot", "enabled": true, "category": "zhihu-hot", "profile": "hotlists" },
-      { "name": "酷安热门", "url": "https://hub.slarker.me/coolapk/hot", "enabled": true, "category": "digital", "profile": "hotlists" }
+      { "name": "酷安热门", "url": "https://hub.slarker.me/coolapk/hot", "enabled": true, "category": "digital", "profile": "hotlists" },
+      { "name": "B站热门", "url": "http://127.0.0.1:8811/bilibili.xml", "enabled": true, "category": "bilibili", "profile": "hotlists" }
     ],
     "reddit": { "enabled": false, "subreddits": [], "users": [], "fetch_comments": 0 },
     "telegram": { "enabled": false, "channels": [] },
